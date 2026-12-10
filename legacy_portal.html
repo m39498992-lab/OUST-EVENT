@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OUST University Events Portal | جامعة العبور للعلوم والتكنولوجيا</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ================= PUBLIC NAVBAR ================= -->
+  <header class="navbar" id="publicNavbar">
+    <div class="nav-container">
+      <a href="#" class="brand" onclick="switchView('home')">
+        <div class="logo-emblem">
+          <svg width="46" height="46" viewBox="0 0 64 64" fill="none">
+            <polygon points="32,6 58,48 6,48" stroke="#F5C242" stroke-width="3.5" fill="none"/>
+            <polygon points="32,16 49,44 15,44" stroke="#F5C242" stroke-width="2.5" fill="none"/>
+            <polygon points="32,26 40,40 24,40" fill="#F5C242"/>
+            <line x1="18" y1="48" x2="32" y2="26" stroke="#0B1E44" stroke-width="2"/>
+            <line x1="46" y1="48" x2="32" y2="26" stroke="#0B1E44" stroke-width="2"/>
+          </svg>
+          <span class="logo-oust">OUST</span>
+        </div>
+        <div class="brand-divider"></div>
+        <div class="brand-text">
+          <span class="en-title">OBOUR UNIVERSITY<br><small>FOR SCIENCE & TECHNOLOGY</small></span>
+          <span class="ar-title">جامعة العبور للعلوم والتكنولوجيا</span>
+        </div>
+      </a>
+
+      <nav class="nav-links">
+        <button class="nav-item active" data-view="home" onclick="switchView('home')"><i class="fa-solid fa-house"></i><span>Home</span></button>
+        <button class="nav-item" data-view="events" onclick="switchView('events')"><i class="fa-regular fa-calendar-days"></i><span>Events</span></button>
+        <button class="nav-item" data-view="leaderboard" onclick="switchView('leaderboard')"><i class="fa-solid fa-trophy"></i><span>Leaderboard</span></button>
+        <button class="nav-item" data-view="certificates" onclick="switchView('certificates')"><i class="fa-solid fa-award"></i><span>Certificates</span></button>
+        <button class="nav-item" data-view="contact" onclick="switchView('contact')"><i class="fa-solid fa-headset"></i><span>Contact</span></button>
+      </nav>
+
+      <div class="nav-actions">
+        <button class="lang-btn" onclick="toggleLanguage()"><i class="fa-solid fa-globe"></i><span id="langLabel">EN</span></button>
+        <button class="btn-admin-outline" onclick="openAuthModal('admin')"><i class="fa-solid fa-shield-halved"></i><span>Admin Login</span></button>
+        <button class="btn-student-gold" onclick="openAuthModal('student')"><i class="fa-solid fa-user"></i><span>Student Login</span></button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= LANDING / HOME VIEW ================= -->
+  <main id="view-home" class="view-section active">
+    <section class="hero-section">
+      <div class="hero-overlay"></div>
+      <div class="hero-content">
+        <h1 class="hero-title"><span class="gold-text">OUST</span> University<br>Events Portal</h1>
+        <p class="hero-subtitle">Join, Participate, and Earn Rewards!</p>
+        <p class="hero-desc">Turn every university event into an epic quest — complete missions,<br>scan QR stations, compete in teams & win VIP rewards!</p>
+        <div class="hero-cta">
+          <button class="btn-gold-lg" onclick="switchView('events')">Explore Events <i class="fa-solid fa-arrow-right"></i></button>
+          <button class="btn-glass-lg" onclick="openAuthModal('student')">
+            <span class="play-circle"><i class="fa-solid fa-gamepad"></i></span> Enter OUST Game Zone
+          </button>
+        </div>
+      </div>
+
+      <div class="stats-bar">
+        <div class="stat-item"><div class="stat-icon"><i class="fa-solid fa-users"></i></div><div class="stat-info"><h3 id="heroStatStudents">2,480+</h3><p>Students</p></div></div>
+        <div class="stat-divider"></div>
+        <div class="stat-item"><div class="stat-icon"><i class="fa-regular fa-calendar-check"></i></div><div class="stat-info"><h3 id="heroStatEvents">24+</h3><p>Active Events</p></div></div>
+        <div class="stat-divider"></div>
+        <div class="stat-item"><div class="stat-icon"><i class="fa-solid fa-trophy"></i></div><div class="stat-info"><h3 id="heroStatPoints">156.2K</h3><p>Points Awarded</p></div></div>
+        <div class="stat-divider"></div>
+        <div class="stat-item"><div class="stat-icon"><i class="fa-solid fa-star"></i></div><div class="stat-info"><h3>5 Levels</h3><p>Beginner → OUST Legend</p></div></div>
+      </div>
+
+      <svg class="hero-wave" viewBox="0 0 1440 160" preserveAspectRatio="none">
+        <path d="M0,40 C360,150 1080,140 1440,30 L1440,160 L0,160 Z" fill="#F4F6FA"/>
+        <path d="M0,34 C360,144 1080,134 1440,24 L1440,33 C1080,143 360,153 0,43 Z" fill="#F5C242"/>
+      </svg>
+    </section>
+
+    <section class="home-events-section">
+      <div class="container">
+        <div class="section-header-centered">
+          <span class="gold-line"></span><h2>Upcoming Events</h2><span class="gold-line"></span>
+          <button class="view-all-link" onclick="switchView('events')">View All <i class="fa-solid fa-arrow-right"></i></button>
+        </div>
+        <div class="horizontal-events-grid" id="homeUpcomingGrid"></div>
+        <div class="features-row">
+          <div class="feature-pill-card" onclick="openAuthModal('student')"><div class="f-icon"><i class="fa-solid fa-gamepad"></i></div><h4>OUST Game Zone</h4></div>
+          <div class="feature-pill-card" onclick="openAuthModal('student')"><div class="f-icon"><i class="fa-solid fa-map-location-dot"></i></div><h4>Campus Treasure Hunt</h4></div>
+          <div class="feature-pill-card" onclick="openAuthModal('student')"><div class="f-icon"><i class="fa-solid fa-circle-question"></i></div><h4>Live Event Quizzes</h4></div>
+          <div class="feature-pill-card" onclick="switchView('certificates')"><div class="f-icon"><i class="fa-solid fa-award"></i></div><h4>Digital Certificates</h4></div>
+          <div class="feature-pill-card" onclick="switchView('leaderboard')"><div class="f-icon"><i class="fa-solid fa-trophy"></i></div><h4>Hall of Fame</h4></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= PUBLIC SUBPAGES ================= -->
+  <main id="view-events" class="view-section">
+    <div class="page-banner"><div class="container"><h1><span class="gold-text">OUST</span> Campus Events & Quests</h1><p>Register for events, inspect event missions, and earn XP.</p></div></div>
+    <div class="container page-body">
+      <div class="toolbar-card">
+        <div class="search-box"><i class="fa-solid fa-magnifying-glass"></i><input type="text" id="eventSearchInput" placeholder="Search events..." oninput="renderAllEvents()"></div>
+        <div class="filter-pills" id="categoryFilterPills">
+          <button class="pill active" onclick="setCategoryFilter('All', this)">All</button>
+          <button class="pill" onclick="setCategoryFilter('Tech', this)">Tech</button>
+          <button class="pill" onclick="setCategoryFilter('Competition', this)">Competition</button>
+          <button class="pill" onclick="setCategoryFilter('Career', this)">Career</button>
+        </div>
+        <div class="view-mode-btns">
+          <button class="btn-navy-sm" onclick="toggleEventsDisplay('list')"><i class="fa-solid fa-grip"></i> Cards</button>
+          <button class="btn-outline-sm" onclick="toggleEventsDisplay('calendar')"><i class="fa-regular fa-calendar"></i> Calendar</button>
+        </div>
+      </div>
+      <div id="allEventsGrid" class="events-catalog-grid"></div>
+      <div id="eventsCalendarContainer" class="calendar-wrapper hidden">
+        <div class="calendar-header">
+          <button class="btn-navy-sm" onclick="changeMonth(-1)"><i class="fa-solid fa-chevron-left"></i></button>
+          <h3 id="calendarMonthLabel">December 2026</h3>
+          <button class="btn-navy-sm" onclick="changeMonth(1)"><i class="fa-solid fa-chevron-right"></i></button>
+        </div>
+        <div class="calendar-weekdays"><div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div></div>
+        <div class="calendar-days-grid" id="calendarDaysGrid"></div>
+      </div>
+    </div>
+  </main>
+
+  <main id="view-leaderboard" class="view-section">
+    <div class="page-banner"><div class="container"><h1><span class="gold-text">OUST</span> Student & Team Leaderboard</h1><p>Monthly, Yearly, and Team rankings across OUST.</p></div></div>
+    <div class="container page-body">
+      <div class="card-panel"><div class="table-responsive"><table class="oust-table"><thead><tr><th>Rank</th><th>Student</th><th>ID</th><th>Faculty</th><th>Level</th><th>XP Points</th></tr></thead><tbody id="publicLeaderboardBody"></tbody></table></div></div>
+    </div>
+  </main>
+
+  <main id="view-certificates" class="view-section">
+    <div class="page-banner"><div class="container"><h1><span class="gold-text">OUST</span> Digital Certificates</h1><p>Verified credentials unlocked upon official QR attendance.</p></div></div>
+    <div class="container page-body"><div class="certs-grid" id="publicCertificatesGrid"></div></div>
+  </main>
+
+  <main id="view-contact" class="view-section">
+    <div class="page-banner"><div class="container"><h1><span class="gold-text">OUST</span> Contact Organizers</h1><p>Direct support with the Student Activities Office.</p></div></div>
+    <div class="container page-body contact-grid">
+      <div class="card-panel">
+        <h3><i class="fa-solid fa-paper-plane"></i> Message Organizers</h3>
+        <form onsubmit="submitOrganizerMessage(event)" class="oust-form">
+          <div class="form-group"><label>Your Name / ID</label><input type="text" id="contactSender" required placeholder="Omar Ahmed (226479)"></div>
+          <div class="form-group"><label>Message</label><textarea id="contactMessageText" rows="4" required></textarea></div>
+          <button type="submit" class="btn-navy-full">Send Message</button>
+        </form>
+      </div>
+      <div class="card-panel"><h3><i class="fa-solid fa-comments"></i> Messages</h3><div id="messagesThreadList"></div></div>
+    </div>
+  </main>
+
+  <!-- =========================================================================
+       STUDENT DASHBOARD (OUST GAME ZONE)
+       ========================================================================= -->
+  <main id="view-student-dashboard" class="view-section cyber-shell">
+    <div class="cyber-frame">
+      <aside class="cyber-sidebar">
+        <div class="cyber-logo" onclick="switchView('home')">
+          <svg width="44" height="44" viewBox="0 0 64 64" fill="none">
+            <polygon points="32,6 58,48 6,48" stroke="#F5C242" stroke-width="3.5" fill="none"/>
+            <polygon points="32,16 49,44 15,44" stroke="#F5C242" stroke-width="2.5" fill="none"/>
+            <polygon points="32,26 40,40 24,40" fill="#F5C242"/>
+          </svg>
+          <span>OUST</span>
+        </div>
+
+        <nav class="cyber-menu">
+          <button class="c-menu-item active" onclick="switchStudentSubTab('overview', this)"><i class="fa-solid fa-house"></i> <span>Dashboard</span></button>
+          <button class="c-menu-item" onclick="switchStudentSubTab('events', this)"><i class="fa-regular fa-calendar-days"></i> <span>Events</span></button>
+          <div class="c-menu-highlight"><i class="fa-solid fa-gamepad"></i> <span>OUST GAME ZONE</span></div>
+          <button class="c-menu-item sub" onclick="switchStudentSubTab('missions', this)"><i class="fa-solid fa-list-check"></i> <span>My Missions</span></button>
+          <button class="c-menu-item sub" onclick="switchStudentSubTab('badges', this)"><i class="fa-solid fa-shield-halved"></i> <span>My Badges</span></button>
+          <button class="c-menu-item sub" onclick="switchStudentSubTab('levels', this)"><i class="fa-solid fa-bolt"></i> <span>My Levels</span></button>
+          <button class="c-menu-item sub" onclick="switchStudentSubTab('leaderboard', this)"><i class="fa-solid fa-users"></i> <span>Leaderboard</span></button>
+          <button class="c-menu-item sub" onclick="switchStudentSubTab('challenges', this)"><i class="fa-solid fa-people-group"></i> <span>Team Challenges</span></button>
+          <button class="c-menu-item sub" onclick="switchStudentSubTab('quiz', this)"><i class="fa-solid fa-circle-question"></i> <span>Live Quiz & Hunt</span></button>
+          <button class="c-menu-item sub" onclick="switchStudentSubTab('rewards', this)"><i class="fa-solid fa-gift"></i> <span>My Rewards</span></button>
+          <button class="c-menu-item sub" onclick="switchStudentSubTab('passport', this)"><i class="fa-solid fa-qrcode"></i> <span>Event Passport</span></button>
+          <div class="c-menu-sep"></div>
+          <button class="c-menu-item" onclick="switchStudentSubTab('library', this)"><i class="fa-solid fa-book-open"></i> <span>Library</span></button>
+          <button class="c-menu-item" onclick="switchStudentSubTab('settings', this)"><i class="fa-solid fa-gear"></i> <span>Settings</span></button>
+          <button class="c-menu-item" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i> <span>Logout</span></button>
+        </nav>
+
+        <div class="sidebar-promo-box">
+          <div class="promo-trophy"><i class="fa-solid fa-trophy"></i></div>
+          <h4>Play • Participate • Win</h4>
+          <p>Be a Champion at OUST!</p>
+        </div>
+      </aside>
+
+      <div class="cyber-main">
+        <div class="cyber-topbar">
+          <div>
+            <h2>Student Dashboard</h2>
+            <p>OUST University Events Portal</p>
+          </div>
+          <div class="cyber-profile-bar">
+            <span id="vipBadgeHeader" class="vip-pill hidden"><i class="fa-solid fa-crown"></i> VIP PASS</span>
+            <button class="notif-bell" onclick="showToast('Complete today’s QR station & Live Quiz for +350 XP!')"><i class="fa-solid fa-bell"></i><span class="badge-dot">3</span></button>
+            <div class="user-chip" onclick="switchStudentSubTab('passport')">
+              <div class="avatar-circle" id="stuAvatarInitials">OA</div>
+              <div>
+                <strong id="stuTopName">Omar Ahmed</strong>
+                <small id="stuTopId">Student ID: 226479 ▾</small>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PANE 1: STUDENT OVERVIEW -->
+        <div id="stu-pane-overview" class="stu-subpane active">
+          <div class="gamezone-banner">
+            <div class="gz-left"><i class="fa-solid fa-gamepad gz-controller-icon"></i></div>
+            <div class="gz-center">
+              <h1>OUST <span class="gold-text">GAME ZONE</span></h1>
+              <div class="gz-sub-line"><span></span> Event Quest <span></span></div>
+              <p>Turn Events into an Epic Adventure!</p>
+            </div>
+            <div class="gz-right"><i class="fa-solid fa-trophy gz-trophy-icon"></i></div>
+          </div>
+
+          <div class="bento-grid-2col">
+            <div class="cyber-card">
+              <div class="cc-head">
+                <h3><i class="fa-solid fa-trophy gold-text"></i> Your Progress</h3>
+                <button class="cc-link" onclick="switchStudentSubTab('levels')">View All →</button>
+              </div>
+              <div class="progress-split">
+                <div class="ring-wrap">
+                  <svg class="progress-ring" width="116" height="116">
+                    <circle stroke="#1E335E" stroke-width="10" fill="transparent" r="48" cx="58" cy="58"/>
+                    <circle id="stuProgressRing" class="ring-fill" stroke="url(#gradCyan)" stroke-width="10" stroke-linecap="round" fill="transparent" r="48" cx="58" cy="58" stroke-dasharray="301.6" stroke-dashoffset="96"/>
+                    <defs><linearGradient id="gradCyan" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#38BDF8"/><stop offset="100%" stop-color="#22C55E"/></linearGradient></defs>
+                  </svg>
+                  <div class="ring-center"><strong id="stuOverallPct">68%</strong><span>Overall</span></div>
+                </div>
+                <ul class="progress-stats">
+                  <li><i class="fa-solid fa-circle-check text-green"></i> <strong id="stuMissionCount">3 / 5</strong> Missions Completed</li>
+                  <li><i class="fa-solid fa-medal text-purple"></i> <strong id="stuBadgeCount">3 / 5</strong> Badges Earned</li>
+                  <li><i class="fa-solid fa-star gold-text"></i> <strong id="stuLevelText">Champion</strong> – <span id="stuNextLevelPct">68%</span> to OUST Legend</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="cyber-card">
+              <div class="cc-head">
+                <h3><i class="fa-solid fa-star gold-text"></i> Your Badges</h3>
+                <button class="cc-link" onclick="switchStudentSubTab('badges')">View All →</button>
+              </div>
+              <div class="hex-badges-row" id="stuHexBadgesRow"></div>
+            </div>
+
+            <div class="cyber-card">
+              <div class="cc-head">
+                <h3><i class="fa-solid fa-award gold-text"></i> Today's Challenges</h3>
+                <span class="timer-pill"><i class="fa-regular fa-clock"></i> Ends in: 5h 20m</span>
+              </div>
+              <div class="daily-challenge-box" id="stuDailyChallengeCard"></div>
+            </div>
+
+            <div class="cyber-card">
+              <div class="cc-head">
+                <h3><i class="fa-solid fa-star gold-text"></i> My Missions</h3>
+                <button class="cc-link" onclick="switchStudentSubTab('missions')">View All →</button>
+              </div>
+              <div class="missions-list" id="stuMissionsList"></div>
+            </div>
+
+            <div class="cyber-card">
+              <div class="cc-head">
+                <h3><i class="fa-solid fa-star gold-text"></i> Leaderboard <small>(This Month)</small></h3>
+                <button class="cc-link" onclick="switchStudentSubTab('leaderboard')">View All →</button>
+              </div>
+              <div class="mini-lb-list" id="stuMiniLeaderboard"></div>
+            </div>
+
+            <div class="cyber-card mystery-card">
+              <div class="mystery-gift"><i class="fa-solid fa-gift"></i></div>
+              <div class="mystery-info">
+                <h3>Mystery Reward</h3>
+                <p id="mysteryRewardDesc">Complete 3 missions to unlock a secret XP crate & rare title!</p>
+                <button class="btn-purple-glow" onclick="claimMysteryReward()">Keep Playing <i class="fa-solid fa-gamepad"></i></button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="stu-pane-missions" class="stu-subpane">
+          <div class="cyber-card">
+            <div class="cc-head">
+              <h3><i class="fa-solid fa-list-check gold-text"></i> Event Missions & Progress</h3>
+              <span class="timer-pill" id="missionsRatioBadge">3 / 5 Completed</span>
+            </div>
+            <div id="stuFullMissionsList"></div>
+          </div>
+        </div>
+
+        <div id="stu-pane-badges" class="stu-subpane">
+          <div class="cyber-card">
+            <h3><i class="fa-solid fa-medal gold-text"></i> OUST Achievement Badges & Unlock Criteria</h3>
+            <div id="stuAllBadgesGrid" class="badges-catalog-grid" style="margin-top:16px;"></div>
+          </div>
+        </div>
+
+        <div id="stu-pane-levels" class="stu-subpane">
+          <div class="cyber-card">
+            <h3><i class="fa-solid fa-bolt gold-text"></i> Level Up Progression System</h3>
+            <div id="stuLevelsContainer" style="margin-top:16px;"></div>
+          </div>
+        </div>
+
+        <div id="stu-pane-leaderboard" class="stu-subpane">
+          <div class="cyber-card">
+            <div class="cc-head">
+              <h3><i class="fa-solid fa-trophy gold-text"></i> OUST Leaderboard & Hall of Fame</h3>
+              <div style="display:flex; gap:8px;">
+                <button class="btn-gold-sm" onclick="renderStudentLeaderboardTab('monthly')">This Month</button>
+                <button class="btn-blue-sm" onclick="renderStudentLeaderboardTab('yearly')">Yearly XP</button>
+                <button class="btn-purple-glow" onclick="renderStudentLeaderboardTab('teams')">Top Teams</button>
+              </div>
+            </div>
+            <div class="sotm-banner" id="studentOfTheMonthBanner"></div>
+            <div id="stuFullLeaderboard" style="margin-top:14px;"></div>
+          </div>
+        </div>
+
+        <div id="stu-pane-challenges" class="stu-subpane">
+          <div class="cyber-card">
+            <h3><i class="fa-solid fa-people-group gold-text"></i> Campus Team Challenges</h3>
+            <div id="stuTeamsGrid" class="bento-grid-2col" style="margin-top:14px;"></div>
+          </div>
+        </div>
+
+        <div id="stu-pane-quiz" class="stu-subpane">
+          <div class="bento-grid-2col">
+            <div class="cyber-card">
+              <div class="cc-head">
+                <h3><i class="fa-solid fa-circle-question text-cyan"></i> Live Event Quiz</h3>
+                <span class="timer-pill" id="liveQuizStatusPill">LIVE NOW</span>
+              </div>
+              <div id="stuLiveQuizArea"></div>
+            </div>
+            <div class="cyber-card">
+              <div class="cc-head">
+                <h3><i class="fa-solid fa-map-location-dot gold-text"></i> Campus Treasure Hunt Stations</h3>
+                <span class="timer-pill">Anti-Duplicate Protected</span>
+              </div>
+              <div style="display:flex; gap:8px; margin-bottom:14px;">
+                <input type="text" id="stuStationCodeInput" class="cyber-input" placeholder="Enter Station Code (e.g. STN-AI1)">
+                <button class="btn-gold-sm" onclick="scanTreasureStation()">Unlock Station</button>
+              </div>
+              <div id="stuTreasureStationsList"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="stu-pane-rewards" class="stu-subpane">
+          <div class="bento-grid-2col">
+            <div class="cyber-card">
+              <h3><i class="fa-solid fa-crown gold-text"></i> Digital VIP Event Pass</h3>
+              <div id="vipPassCardContainer" style="margin-top:14px;"></div>
+            </div>
+            <div class="cyber-card">
+              <h3><i class="fa-solid fa-gift text-purple"></i> OUST Rewards Store</h3>
+              <div id="stuRewardsCatalog" style="margin-top:14px;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="stu-pane-passport" class="stu-subpane">
+          <div class="bento-grid-2col">
+            <div class="cyber-card" style="text-align:center;">
+              <h3 style="justify-content:center;"><i class="fa-solid fa-qrcode gold-text"></i> Official Student QR Passport</h3>
+              <div id="studentQrContainer" class="qr-white-frame" style="margin-top:10px;"></div>
+              <h3 id="qrPassName" style="margin-top:10px;">Omar Ahmed</h3>
+              <p id="qrPassId" class="gold-text" style="font-family:monospace;">Student ID: 226479</p>
+              <div style="display:flex; gap:10px; justify-content:center; margin-top:14px;">
+                <button class="btn-gold-sm" onclick="downloadStudentQR()"><i class="fa-solid fa-download"></i> Save QR</button>
+                <button class="btn-purple-glow" onclick="exportPortfolioPDF()"><i class="fa-solid fa-file-pdf"></i> Export E-Portfolio</button>
+              </div>
+            </div>
+            <div class="cyber-card">
+              <h3><i class="fa-solid fa-clock-rotate-left gold-text"></i> Verified Achievement History</h3>
+              <div id="stuAchievementHistory" style="margin-top:12px;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="stu-pane-events" class="stu-subpane"><div class="cyber-card"><h3><i class="fa-regular fa-calendar-check gold-text"></i> Campus Events</h3><div id="stuEventsCatalog" class="events-catalog-grid" style="margin-top:14px;"></div></div></div>
+        <div id="stu-pane-library" class="stu-subpane"><div class="cyber-card"><h3><i class="fa-solid fa-award gold-text"></i> Digital Certificates</h3><div id="stuCertificatesGrid" class="certs-grid" style="margin-top:14px;"></div></div></div>
+        <div id="stu-pane-settings" class="stu-subpane"><div class="cyber-card"><h3><i class="fa-solid fa-gear gold-text"></i> Student Preferences</h3><p style="color:#CBD5E1; margin-top:10px;">Security & Anti-Fraud XP verification active for Student ID <strong id="settingsStuId">226479</strong>.</p></div></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- =========================================================================
+       ADMIN DASHBOARD
+       ========================================================================= -->
+  <main id="view-admin-dashboard" class="view-section cyber-shell">
+    <div class="cyber-frame">
+      <aside class="cyber-sidebar">
+        <div class="cyber-logo" onclick="switchView('home')">
+          <svg width="44" height="44" viewBox="0 0 64 64" fill="none">
+            <polygon points="32,6 58,48 6,48" stroke="#F5C242" stroke-width="3.5" fill="none"/>
+            <polygon points="32,16 49,44 15,44" stroke="#F5C242" stroke-width="2.5" fill="none"/>
+            <polygon points="32,26 40,40 24,40" fill="#F5C242"/>
+          </svg>
+          <span>OUST</span>
+        </div>
+
+        <nav class="cyber-menu">
+          <button class="c-menu-item active" onclick="switchAdminSubTab('overview', this)"><i class="fa-solid fa-house"></i> <span>Dashboard</span></button>
+          <button class="c-menu-item" onclick="switchAdminSubTab('events', this)"><i class="fa-regular fa-calendar-check"></i> <span>Manage Events</span></button>
+          <div class="c-menu-group-label"><i class="fa-solid fa-gear"></i> Gamification Control ▾</div>
+          <button class="c-menu-item sub" onclick="switchAdminSubTab('missions', this)"><i class="fa-solid fa-plus"></i> <span>Create Missions</span></button>
+          <button class="c-menu-item sub" onclick="switchAdminSubTab('badges', this)"><i class="fa-solid fa-award"></i> <span>Manage Badges</span></button>
+          <button class="c-menu-item sub" onclick="switchAdminSubTab('levels', this)"><i class="fa-solid fa-layer-group"></i> <span>Create Levels</span></button>
+          <button class="c-menu-item sub" onclick="switchAdminSubTab('quizzes', this)"><i class="fa-solid fa-circle-question"></i> <span>Create Quizzes</span></button>
+          <button class="c-menu-item sub" onclick="switchAdminSubTab('qr', this)"><i class="fa-solid fa-qrcode"></i> <span>QR Stations</span></button>
+          <button class="c-menu-item sub" onclick="switchAdminSubTab('teams', this)"><i class="fa-solid fa-people-group"></i> <span>Team Challenges</span></button>
+          <button class="c-menu-item sub" onclick="switchAdminSubTab('rewards', this)"><i class="fa-solid fa-gift"></i> <span>Rewards & Prizes</span></button>
+          <button class="c-menu-item sub" onclick="switchAdminSubTab('students', this)"><i class="fa-solid fa-trophy"></i> <span>View Achievements</span></button>
+          <div class="c-menu-sep"></div>
+          <button class="c-menu-item" onclick="switchAdminSubTab('students', this)"><i class="fa-solid fa-users"></i> <span>Students Management</span></button>
+          <button class="c-menu-item" onclick="switchAdminSubTab('reports', this)"><i class="fa-solid fa-chart-column"></i> <span>Reports & Analytics</span></button>
+          <button class="c-menu-item" onclick="switchAdminSubTab('overview', this)"><i class="fa-solid fa-gear"></i> <span>Settings</span></button>
+          <button class="c-menu-item" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i> <span>Logout</span></button>
+        </nav>
+
+        <div class="sidebar-promo-box">
+          <div class="promo-trophy"><i class="fa-solid fa-crown"></i></div>
+          <h4>Admin Control</h4>
+          <p>Powering the OUST Events Experience</p>
+        </div>
+      </aside>
+
+      <div class="cyber-main">
+        <div class="cyber-topbar">
+          <div>
+            <h2>Admin Dashboard</h2>
+            <p>OUST University Events Portal</p>
+          </div>
+          <div class="cyber-profile-bar">
+            <button class="notif-bell" onclick="exportExcelReport()" title="Export Excel"><i class="fa-solid fa-file-excel"></i></button>
+            <div class="user-chip">
+              <div class="avatar-circle gold-bg">AD</div>
+              <div><strong>Admin</strong><small>admin.oust.edu.eg ▾</small></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="adm-pane-overview" class="adm-subpane active">
+          <div class="kpi-row-3">
+            <div class="kpi-card purple-tint">
+              <div class="kpi-icon purple"><i class="fa-solid fa-users"></i></div>
+              <div><span>Total Students</span><h2 id="admTotalStudents">2,480</h2><small class="text-green">↑ +12%</small></div>
+            </div>
+            <div class="kpi-card blue-tint">
+              <div class="kpi-icon cyan"><i class="fa-regular fa-calendar-check"></i></div>
+              <div><span>Total Events</span><h2 id="admTotalEvents">24</h2><small class="text-green">↑ +8%</small></div>
+            </div>
+            <div class="kpi-card gold-tint">
+              <div class="kpi-icon gold"><i class="fa-solid fa-star"></i></div>
+              <div><span>Total Points</span><h2 id="admTotalPoints">156,200</h2><small class="text-green">↑ +15%</small></div>
+            </div>
+          </div>
+
+          <div class="admin-mid-grid">
+            <div class="cyber-card">
+              <div class="cc-head">
+                <h3><i class="fa-solid fa-chess-knight gold-text"></i> Gamification Overview</h3>
+                <span class="timer-pill">This Month ▾</span>
+              </div>
+              <div class="progress-split">
+                <div class="ring-wrap">
+                  <svg class="progress-ring" width="124" height="124">
+                    <circle stroke="#1E335E" stroke-width="11" fill="transparent" r="50" cx="62" cy="62"/>
+                    <circle stroke="#38BDF8" stroke-width="11" stroke-linecap="round" fill="transparent" r="50" cx="62" cy="62" stroke-dasharray="314" stroke-dashoffset="69"/>
+                  </svg>
+                  <div class="ring-center"><strong id="admCompletionRate">78%</strong><span>Engagement</span></div>
+                </div>
+                <ul class="progress-stats" style="flex:1;">
+                  <li style="justify-content:space-between;"><span><i class="fa-solid fa-circle text-green"></i> Missions Completion</span> <strong id="admMissionPct">78%</strong></li>
+                  <li style="justify-content:space-between;"><span><i class="fa-solid fa-circle text-purple"></i> Badges Earned</span> <strong>65%</strong></li>
+                  <li style="justify-content:space-between;"><span><i class="fa-solid fa-star gold-text"></i> Active Players</span> <strong>2,120</strong></li>
+                  <li style="justify-content:space-between;"><span><i class="fa-solid fa-shield text-cyan"></i> Teams Participated</span> <strong id="admTeamsCount">120</strong></li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="cyber-card">
+              <div class="cc-head"><h3><i class="fa-solid fa-trophy gold-text"></i> Student Rankings</h3></div>
+              <div class="mini-bars-chart">
+                <div class="bar-col"><div class="bar-fill gold" style="height:82%"></div><span>Mon</span></div>
+                <div class="bar-col"><div class="bar-fill cyan" style="height:56%"></div><span>Tue</span></div>
+                <div class="bar-col"><div class="bar-fill purple" style="height:76%"></div><span>Wed</span></div>
+                <div class="bar-col"><div class="bar-fill blue" style="height:48%"></div><span>Thu</span></div>
+                <div class="bar-col"><div class="bar-fill teal" style="height:64%"></div><span>Fri</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="admin-mid-grid">
+            <div class="cyber-card">
+              <div class="cc-head">
+                <h3><i class="fa-solid fa-calendar-days gold-text"></i> Event Management</h3>
+                <button class="cc-link" onclick="switchAdminSubTab('events')">Manage All Events →</button>
+              </div>
+              <div class="featured-admin-event">
+                <img src="https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=300&q=80" alt="Tech Innovation Day">
+                <div style="flex:1;">
+                  <h4>Tech Innovation Day</h4>
+                  <p style="font-size:0.8rem; color:#94A3B8; margin:4px 0;"><i class="fa-regular fa-calendar"></i> Dec 10, 2026 &nbsp; <span class="text-green">● Active</span></p>
+                  <p style="font-size:0.8rem; color:#CBD5E1; margin-bottom:10px;">Missions: 5 &nbsp;|&nbsp; Participants: 850</p>
+                  <div style="display:flex; gap:8px;">
+                    <button class="btn-blue-sm" onclick="switchAdminSubTab('events')">View</button>
+                    <button class="btn-gold-sm" onclick="switchAdminSubTab('missions')">Missions</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="cyber-card">
+              <div class="cc-head">
+                <h3><i class="fa-solid fa-trophy gold-text"></i> Students Progress</h3>
+                <button class="cc-link" onclick="switchAdminSubTab('students')">View Details →</button>
+              </div>
+              <div class="mini-lb-list" id="admTopStudentsList"></div>
+            </div>
+
+            <div class="cyber-card">
+              <div class="cc-head"><h3><i class="fa-solid fa-sliders gold-text"></i> Game Features Control</h3></div>
+              <div class="toggles-list">
+                <div class="toggle-row"><span><i class="fa-solid fa-circle-question text-cyan"></i> Live Quiz</span><label class="switch"><input type="checkbox" id="togLiveQuiz" checked onchange="toggleFeatureFlag('liveQuiz', this.checked)"><span class="slider"></span></label></div>
+                <div class="toggle-row"><span><i class="fa-solid fa-people-group gold-text"></i> Team Challenges</span><label class="switch"><input type="checkbox" id="togTeamChallenges" checked onchange="toggleFeatureFlag('teamChallenges', this.checked)"><span class="slider"></span></label></div>
+                <div class="toggle-row"><span><i class="fa-solid fa-gift text-purple"></i> Mystery Rewards</span><label class="switch"><input type="checkbox" id="togMystery" checked onchange="toggleFeatureFlag('mysteryRewards', this.checked)"><span class="slider"></span></label></div>
+                <div class="toggle-row"><span><i class="fa-solid fa-ticket gold-text"></i> VIP Event Pass</span><label class="switch"><input type="checkbox" id="togVip" checked onchange="toggleFeatureFlag('vipPass', this.checked)"><span class="slider"></span></label></div>
+              </div>
+            </div>
+
+            <div class="cyber-card">
+              <div class="cc-head"><h3><i class="fa-solid fa-bolt gold-text"></i> Quick Actions</h3></div>
+              <div class="quick-actions-stack">
+                <button class="qa-btn" onclick="switchAdminSubTab('events')"><i class="fa-regular fa-calendar-plus gold-text"></i> Create New Event</button>
+                <button class="qa-btn" onclick="switchAdminSubTab('qr')"><i class="fa-solid fa-qrcode text-cyan"></i> Add QR Station / Scan Attendance</button>
+                <button class="qa-btn" onclick="switchAdminSubTab('badges')"><i class="fa-solid fa-trophy gold-text"></i> Create Badge</button>
+                <button class="qa-btn" onclick="switchAdminSubTab('reports')"><i class="fa-solid fa-chart-column text-purple"></i> View Reports</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="adm-pane-missions" class="adm-subpane">
+          <div class="admin-mid-grid">
+            <div class="cyber-card">
+              <h3><i class="fa-solid fa-plus-circle gold-text"></i> Create Event Mission</h3>
+              <form onsubmit="createNewMission(event)" class="stack-form">
+                <select id="misEventSelect" class="cyber-input"></select>
+                <input type="text" id="newMissionTitle" class="cyber-input" required placeholder="Mission Title">
+                <select id="newMissionType" class="cyber-input">
+                  <option value="activity">Activity / Challenge</option>
+                  <option value="qr_attendance">Official QR Attendance</option>
+                  <option value="quiz">Event Quiz</option>
+                  <option value="final">Final Quest Challenge</option>
+                </select>
+                <input type="number" id="newMissionXp" class="cyber-input" value="200" min="50" required>
+                <button type="submit" class="btn-gold-sm">Publish Mission</button>
+              </form>
+            </div>
+            <div class="cyber-card">
+              <h3><i class="fa-solid fa-list-check gold-text"></i> Active Missions</h3>
+              <div id="admMissionsList" style="margin-top:12px;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="adm-pane-badges" class="adm-subpane">
+          <div class="admin-mid-grid">
+            <div class="cyber-card">
+              <h3><i class="fa-solid fa-award gold-text"></i> Create Achievement Badge</h3>
+              <form onsubmit="createNewBadge(event)" class="stack-form">
+                <input type="text" id="newBadgeName" class="cyber-input" required placeholder="Badge Name">
+                <input type="text" id="newBadgeDesc" class="cyber-input" required placeholder="How to earn">
+                <input type="number" id="newBadgeMinXp" class="cyber-input" value="1500" required>
+                <button type="submit" class="btn-gold-sm">Create Badge</button>
+              </form>
+            </div>
+            <div class="cyber-card">
+              <h3><i class="fa-solid fa-shield-halved gold-text"></i> Configured Badges</h3>
+              <div id="admBadgesList" style="margin-top:12px;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="adm-pane-levels" class="adm-subpane">
+          <div class="cyber-card">
+            <h3><i class="fa-solid fa-layer-group gold-text"></i> Student Level Thresholds</h3>
+            <div id="admLevelsList" style="margin-top:12px;"></div>
+          </div>
+        </div>
+
+        <div id="adm-pane-quizzes" class="adm-subpane">
+          <div class="admin-mid-grid">
+            <div class="cyber-card">
+              <h3><i class="fa-solid fa-circle-question text-cyan"></i> Create Live Quiz Question</h3>
+              <form onsubmit="createNewQuizQuestion(event)" class="stack-form">
+                <input type="text" id="qzQuestion" class="cyber-input" required placeholder="Question text">
+                <input type="text" id="qzOpt0" class="cyber-input" required placeholder="Option A">
+                <input type="text" id="qzOpt1" class="cyber-input" required placeholder="Option B">
+                <input type="text" id="qzOpt2" class="cyber-input" required placeholder="Option C">
+                <select id="qzCorrect" class="cyber-input">
+                  <option value="0">Correct: Option A</option>
+                  <option value="1">Correct: Option B</option>
+                  <option value="2">Correct: Option C</option>
+                </select>
+                <input type="number" id="qzXp" class="cyber-input" value="150" required>
+                <button type="submit" class="btn-gold-sm">Add Live Question</button>
+              </form>
+            </div>
+            <div class="cyber-card">
+              <h3><i class="fa-solid fa-square-poll-vertical gold-text"></i> Live Quiz Bank</h3>
+              <div id="admQuizList" style="margin-top:12px;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="adm-pane-qr" class="adm-subpane">
+          <div class="admin-mid-grid">
+            <div class="cyber-card">
+              <h3><i class="fa-solid fa-camera gold-text"></i> Official Event Attendance QR Scanner</h3>
+              <select id="scannerEventSelect" class="cyber-input" style="margin:10px 0;"></select>
+              <div id="qrReaderBox" class="camera-viewport"><p style="color:#94A3B8;">Camera Ready — Click Start</p></div>
+              <div style="display:flex; gap:8px; margin:10px 0;">
+                <button class="btn-gold-sm" onclick="startQrScanner()"><i class="fa-solid fa-video"></i> Start Camera</button>
+                <button class="btn-blue-sm" onclick="stopQrScanner()"><i class="fa-solid fa-stop"></i> Stop</button>
+              </div>
+              <div style="display:flex; gap:8px;">
+                <input type="text" id="manualStudentIdInput" class="cyber-input" placeholder="Student ID (e.g. 226479)">
+                <button class="btn-gold-sm" onclick="processAttendanceCheckIn(document.getElementById('manualStudentIdInput').value)">Verify Attendance</button>
+              </div>
+            </div>
+
+            <div class="cyber-card">
+              <h3><i class="fa-solid fa-map-pin gold-text"></i> Create Campus Treasure Hunt QR Station</h3>
+              <form onsubmit="createTreasureStation(event)" class="stack-form">
+                <input type="text" id="stnCode" class="cyber-input" required placeholder="Station Code (e.g. STN-ROBO)">
+                <input type="text" id="stnTitle" class="cyber-input" required placeholder="Station Name">
+                <input type="text" id="stnClue" class="cyber-input" required placeholder="Event Info / Question">
+                <input type="text" id="stnAnswer" class="cyber-input" required placeholder="Expected Keyword Answer">
+                <input type="number" id="stnXp" class="cyber-input" value="150" required>
+                <button type="submit" class="btn-gold-sm">Create QR Station</button>
+              </form>
+              <div id="admStationsList" style="margin-top:12px;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="adm-pane-teams" class="adm-subpane">
+          <div class="admin-mid-grid">
+            <div class="cyber-card">
+              <h3><i class="fa-solid fa-people-group gold-text"></i> Create Campus Team</h3>
+              <form onsubmit="createNewTeam(event)" class="stack-form">
+                <input type="text" id="teamNameInput" class="cyber-input" required placeholder="Team Name">
+                <input type="text" id="teamMembersInput" class="cyber-input" required placeholder="Member IDs (226479, 226401)">
+                <button type="submit" class="btn-gold-sm">Create Team</button>
+              </form>
+            </div>
+            <div class="cyber-card">
+              <h3><i class="fa-solid fa-ranking-star gold-text"></i> Teams Standings</h3>
+              <div id="admTeamsList" style="margin-top:12px;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="adm-pane-rewards" class="adm-subpane">
+          <div class="cyber-card">
+            <h3><i class="fa-solid fa-gift gold-text"></i> Rewards & VIP Event Pass Configuration</h3>
+            <form onsubmit="createNewReward(event)" style="display:flex; gap:10px; margin:12px 0; flex-wrap:wrap;">
+              <input type="text" id="rewTitle" class="cyber-input" style="flex:2;" required placeholder="Reward Name">
+              <input type="number" id="rewCost" class="cyber-input" style="flex:1;" required placeholder="XP Cost">
+              <button type="submit" class="btn-gold-sm">Add Reward</button>
+            </form>
+            <div id="admRewardsList"></div>
+          </div>
+        </div>
+
+        <div id="adm-pane-events" class="adm-subpane">
+          <div class="admin-mid-grid">
+            <div class="cyber-card">
+              <h3><i class="fa-solid fa-calendar-plus gold-text"></i> Create Event</h3>
+              <form onsubmit="createNewEvent(event)" class="stack-form">
+                <input type="text" id="newEvTitle" class="cyber-input" required placeholder="Event Title">
+                <select id="newEvCategory" class="cyber-input"><option value="Tech">Tech</option><option value="Competition">Competition</option><option value="Career">Career</option></select>
+                <input type="date" id="newEvDate" class="cyber-input" value="2026-12-18" required>
+                <input type="text" id="newEvLocation" class="cyber-input" value="Main Hall" required>
+                <input type="number" id="newEvPoints" class="cyber-input" value="250" required>
+                <button type="submit" class="btn-gold-sm">Publish Event</button>
+              </form>
+            </div>
+            <div class="cyber-card">
+              <h3><i class="fa-solid fa-list gold-text"></i> All Events</h3>
+              <div id="adminEventsList" style="margin-top:12px;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="adm-pane-students" class="adm-subpane">
+          <div class="cyber-card">
+            <h3><i class="fa-solid fa-users-gear gold-text"></i> Students Achievements & Verified Logs</h3>
+            <div id="adminStudentsTableBody" style="margin-top:12px;"></div>
+            <h4 style="margin:16px 0 8px; color:var(--gold-primary);">Security & Audit Log</h4>
+            <div id="attendanceLogList"></div>
+          </div>
+        </div>
+
+        <div id="adm-pane-reports" class="adm-subpane">
+          <div class="cyber-card">
+            <div class="cc-head">
+              <h3><i class="fa-solid fa-file-export gold-text"></i> Official Analytics & Export</h3>
+              <div style="display:flex; gap:10px;">
+                <button class="btn-gold-sm" onclick="exportExcelReport()"><i class="fa-solid fa-file-excel"></i> Export Excel</button>
+                <button class="btn-purple-glow" onclick="exportAdminPDFReport()"><i class="fa-solid fa-file-pdf"></i> Export PDF</button>
+              </div>
+            </div>
+            <canvas id="adminAnalyticsChart" height="110" style="margin-top:18px;"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ================= AUTH & DETAIL MODALS ================= -->
+  <div id="authModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <button class="modal-close" onclick="closeModal('authModal')"><i class="fa-solid fa-xmark"></i></button>
+      <div class="modal-tabs">
+        <button class="m-tab active" id="tabStudentAuth" onclick="switchAuthRole('student')">Student Portal</button>
+        <button class="m-tab" id="tabAdminAuth" onclick="switchAuthRole('admin')">Admin Portal</button>
+      </div>
+      <div id="studentAuthPane">
+        <div class="sub-auth-toggle">
+          <button class="sub-btn active" id="btnShowStuLogin" onclick="toggleStudentRegister(false)">Sign In</button>
+          <button class="sub-btn" id="btnShowStuReg" onclick="toggleStudentRegister(true)">Register New ID</button>
+        </div>
+        <form id="studentLoginForm" onsubmit="handleStudentLogin(event)" class="oust-form">
+          <div class="form-group"><label>Student ID</label><input type="text" id="loginStudentId" value="226479" required></div>
+          <div class="form-group"><label>Password</label><input type="password" id="loginStudentPass" value="123456" required></div>
+          <button type="submit" class="btn-gold-full">Enter OUST Game Zone</button>
+          <p class="demo-hint">Demo Student: <strong>226479</strong> | Pass: <strong>123456</strong></p>
+        </form>
+        <form id="studentRegisterForm" onsubmit="handleStudentRegister(event)" class="oust-form hidden">
+          <div class="form-group"><label>Full Name</label><input type="text" id="regStuName" required></div>
+          <div class="form-group"><label>Student ID</label><input type="text" id="regStuId" required></div>
+          <div class="form-group"><label>Faculty</label><select id="regStuFaculty"><option>Computers & Information</option><option>Engineering</option><option>Business</option></select></div>
+          <div class="form-group"><label>Password</label><input type="password" id="regStuPass" required></div>
+          <button type="submit" class="btn-navy-full">Create Account & Real QR</button>
+        </form>
+      </div>
+      <div id="adminAuthPane" class="hidden">
+        <form onsubmit="handleAdminLogin(event)" class="oust-form">
+          <div class="form-group"><label>Admin Username</label><input type="text" id="loginAdminUser" value="admin" required></div>
+          <div class="form-group"><label>Password</label><input type="password" id="loginAdminPass" value="admin123" required></div>
+          <button type="submit" class="btn-navy-full">Access Admin Control</button>
+          <p class="demo-hint">Demo Admin: <strong>admin</strong> / <strong>admin123</strong></p>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div id="eventDetailModal" class="modal-backdrop hidden">
+    <div class="modal-card modal-lg">
+      <button class="modal-close" onclick="closeModal('eventDetailModal')"><i class="fa-solid fa-xmark"></i></button>
+      <div id="eventDetailBody"></div>
+    </div>
+  </div>
+
+  <div id="toastNotification" class="toast hidden"></div>
+  <script src="app.js"></script>
+</body>
+</html>
+<style>
+  /* إخفاء شاشة الهبوط وأزرار الدخول القديمة فوراً قبل الرندر */
+  .landing-hero, #authModal { display: none !important; }
+  html, body { max-width: 100vw !important; overflow-x: hidden !important; }
+
+  @media (max-width: 768px) {
+    .dashboard-layout { flex-direction: column !important; }
+    .sidebar { width: 100% !important; height: auto !important; position: static !important; flex-direction: column !important; }
+    .sidebar-brand { padding: 8px 12px !important; }
+    .sidebar-campus-footer { display: none !important; }
+    .sidebar-menu { flex: none !important; flex-direction: row !important; overflow-x: auto !important; overflow-y: hidden !important; padding: 8px !important; gap: 6px !important; }
+    .menu-item { width: auto !important; flex-shrink: 0 !important; white-space: nowrap !important; padding: 8px 12px !important; }
+    .topbar { height: auto !important; padding: 10px 12px !important; flex-wrap: wrap !important; position: static !important; }
+    .search-bar { width: 100% !important; flex: 1 1 100% !important; }
+    .content-area { padding: 12px !important; }
+    .kpi-grid-5, .kpi-grid-4, .quick-actions-grid, .reports-summary-grid { grid-template-columns: repeat(2, 1fr) !important; }
+    .dashboard-grid-2, .student-main-split, .event-cards-grid-3, .form-grid-2 { grid-template-columns: 1fr !important; }
+    .table-responsive { overflow-x: auto !important; }
+    .data-table { min-width: 560px; }
+  }
+</style>
+
+<style>
+  html, body { background-color: #071426 !important; padding-bottom: 0 !important; }
+  .content-area { padding-bottom: 75px !important; }
+</style>
+
+
+<button onclick="goBackOneStep()" style="position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:99999;background:rgba(11,31,58,0.92);color:#f5b82e;border:2px solid #f5b82e;padding:8px 20px;border-radius:30px;font-weight:800;font-family:Cairo,sans-serif;font-size:13px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,0.45);white-space:nowrap;">
+  🔙 رجوع للبوابة
+</button>
+
+
+
+<script>
+  function goBackOneStep() {
+    window.location.href = 'index.html#portal';
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    const role = localStorage.getItem('medad_active_role') || 'student';
+    const realName = localStorage.getItem('medad_active_name') || 'Student';
+    const realCode = localStorage.getItem('medad_active_code') || '000000';
+    const initials = realName.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase() || 'ST';
+
+    // 1. إخفاء أزرار Contact و EN و Logout وزر الصلاحية غير المطابق
+    document.querySelectorAll('a, button').forEach(el => {
+      const t = (el.innerText || '').trim();
+      if (t.includes('Contact') || t === 'EN' || t === 'AR' || t.includes('Logout')) el.style.display = 'none';
+      if (role === 'student' && t.includes('Admin Login')) el.style.display = 'none';
+      if ((role === 'admin' || role === 'super') && t.includes('Student Login')) el.style.display = 'none';
+    });
+
+    // 2. مزامنة بيانات الطالب في واجهته + إظهار الطلاب المسجلين في لوحة الأدمن
+    function syncData() {
+      if (role === 'student') {
+        document.body.innerHTML = document.body.innerHTML
+          .replace(/Omar Ahmed/g, realName)
+          .replace(/226479/g, realCode);
+        document.querySelectorAll('.avatar, [class*="avatar" i]').forEach(av => {
+          if (av.innerText.trim() === 'OA') av.innerText = initials;
+        });
+      } else {
+        // في وضع الأدمن: إضافة الطلاب المسجلين من بوابة مداد لقائمة الطلاب في لوحة الإدارة
+        const medadStudents = JSON.parse(localStorage.getItem('medad_students') || '[]');
+        if (medadStudents.length > 0) {
+          const logsContainer = Array.from(document.querySelectorAll('h3, h4, div')).find(el => el.innerText && el.innerText.includes('Students Achievements'));
+          if (logsContainer && logsContainer.parentElement) {
+            medadStudents.forEach(st => {
+              if (!logsContainer.parentElement.innerText.includes(st.code)) {
+                const row = document.createElement('div');
+                row.style.cssText = 'display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.08);color:#fff;font-size:14px;';
+                row.innerHTML = `<span><strong>${st.name} (${st.code})</strong> • 100 XP • 1/5 Missions</span><span style="background:#f5b82e;color:#0b1f3a;padding:3px 10px;border-radius:12px;font-weight:800;font-size:12px;">+100 XP</span>`;
+                logsContainer.parentElement.appendChild(row);
+              }
+            });
+          }
+        }
+      }
+    }
+
+    // 3. تسجيل الدخول الفوري دون انتظار
+    if (role === 'admin' || role === 'super') {
+      const aForm = document.querySelector('#adminAuthPane form');
+      const uInp = document.querySelector('#adminAuthPane input[type="text"]');
+      const pInp = document.querySelector('#adminAuthPane input[type="password"]');
+      if (uInp && pInp && aForm) {
+        uInp.value = 'admin';
+        pInp.value = 'admin123';
+        aForm.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+      }
+      setTimeout(syncData, 100);
+    } else {
+      const sForm = document.querySelector('#studentAuthPane form, #authModal form');
+      const idInp = document.querySelector('#studentAuthPane input[type="text"], #studentAuthPane input[type="number"]');
+      const passInp = document.querySelector('#studentAuthPane input[type="password"]');
+      if (idInp && passInp && sForm) {
+        idInp.value = '226479';
+        passInp.value = '123456';
+        sForm.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+      }
+      setTimeout(syncData, 100);
+    }
+  });
+</script>
+<script>
+  setInterval(() => {
+    const role = localStorage.getItem('medad_active_role') || 'student';
+    if (role !== 'admin' && role !== 'super') return;
+
+    let studentsList = JSON.parse(localStorage.getItem('medad_students') || '[]');
+    const activeName = localStorage.getItem('medad_active_name');
+    const activeCode = localStorage.getItem('medad_active_code');
+    if (activeName && activeCode && activeCode !== 'ADMIN' && !studentsList.some(s => s.code === activeCode)) {
+      studentsList.push({ name: activeName, code: activeCode });
+    }
+    if (studentsList.length === 0) return;
+
+    // البحث عن صف Sara Mohamed أو Omar Ahmed لوضع الطالب الجديد بجانبهم في نفس القائمة الصحيحة
+    const achHeading = Array.from(document.querySelectorAll('h2, h3, h4'))
+  .find(h => h.innerText && h.innerText.includes('Students Achievements'));
+const sampleRow = achHeading && achHeading.parentElement
+  ? Array.from(achHeading.parentElement.querySelectorAll('div')).find(el => el.children.length >= 2 && el.innerText.includes('226415'))
+  : null;
+
+    if (sampleRow && sampleRow.parentElement) {
+      const listContainer = sampleRow.parentElement;
+      studentsList.forEach(st => {
+        if (!listContainer.innerText.includes(st.code)) {
+          const row = document.createElement('div');
+          row.className = sampleRow.className;
+          row.style.cssText = 'display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid rgba(255,255,255,0.08);color:#fff;font-size:14px;';
+          row.innerHTML = `<span><strong>${st.name} (${st.code})</strong> – <b class="medad-xp">100</b> XP • 1/5 Missions</span><button type="button" style="background:#f5b82e;color:#0b1f3a;border:none;padding:5px 14px;border-radius:14px;font-weight:800;font-size:12px;cursor:pointer;">+100 XP</button>`;
+          row.querySelector('button').onclick = function() {
+            const xpEl = row.querySelector('.medad-xp');
+            xpEl.innerText = Number(xpEl.innerText) + 100;
+          };
+          listContainer.appendChild(row);
+        }
+      });
+    }
+  }, 500);
+</script>
